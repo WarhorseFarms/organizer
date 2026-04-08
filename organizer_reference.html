@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Component Organizer — Colton Schieber</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2128;
+    --border: #30363d;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --amber: #d29922;
+    --red: #f85149;
+    --text: #e6edf3;
+    --muted: #7d8590;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── Header ─────────────────────────────────────────────────── */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: baseline;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 100;
+  }
+  .header-title {
+    font-family: var(--mono);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: -0.01em;
+  }
+  .header-sub {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+  .header-badge {
+    margin-left: auto;
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .badge {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 12px;
+    border: 1px solid;
+  }
+  .badge-esd { color: var(--amber); border-color: var(--amber); background: rgba(210,153,34,0.08); }
+  .badge-gen { color: var(--accent2); border-color: var(--accent2); background: rgba(63,185,80,0.08); }
+  .badge-sep { color: var(--red); border-color: var(--red); background: rgba(248,81,73,0.08); }
+
+  /* ── Layout ─────────────────────────────────────────────────── */
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* ── Search ──────────────────────────────────────────────────── */
+  .search-wrap {
+    margin-bottom: 2rem;
+    position: relative;
+  }
+  .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    pointer-events: none;
+  }
+  #search {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.65rem 1rem 0.65rem 2.5rem;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  #search:focus { border-color: var(--accent); }
+  #search::placeholder { color: var(--muted); }
+  .search-count {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  /* ── Grid map ────────────────────────────────────────────────── */
+  .section-label {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 0.75rem;
+    margin-top: 2.5rem;
+  }
+
+  .grid-map {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 2.5rem;
+  }
+  .grid-col-labels {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 4px;
+    padding: 0 0px;
+  }
+  .grid-col-label {
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .map-cell {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.6rem 0.75rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-decoration: none;
+    display: block;
+  }
+  .map-cell:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .map-cell.esd { border-left: 3px solid var(--amber); }
+  .map-cell.gen { border-left: 3px solid var(--accent2); }
+  .map-cell-id {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .map-cell.esd .map-cell-id { color: var(--amber); }
+  .map-cell.gen .map-cell-id { color: var(--accent2); }
+  .map-cell-name {
+    font-size: 0.72rem;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  /* ── Compartment cards ───────────────────────────────────────── */
+  .compartment {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+  .compartment.esd { border-left: 3px solid var(--amber); }
+  .compartment.gen { border-left: 3px solid var(--accent2); }
+  .compartment.hidden { display: none; }
+
+  .comp-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.85rem 1.25rem;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+  .comp-id {
+    font-family: var(--mono);
+    font-size: 1.1rem;
+    font-weight: 600;
+    min-width: 2.5rem;
+  }
+  .compartment.esd .comp-id { color: var(--amber); }
+  .compartment.gen .comp-id { color: var(--accent2); }
+  .comp-title {
+    font-weight: 600;
+    font-size: 0.9rem;
+    flex: 1;
+  }
+  .comp-count {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .comp-chevron {
+    color: var(--muted);
+    font-size: 0.75rem;
+    transition: transform 0.2s;
+    font-family: var(--mono);
+  }
+  .compartment.open .comp-chevron { transform: rotate(90deg); }
+
+  .comp-body {
+    display: none;
+  }
+  .compartment.open .comp-body { display: block; }
+
+  .comp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+  }
+  .comp-table th {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 400;
+    padding: 0.5rem 1.25rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .comp-table td {
+    padding: 0.55rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.4;
+  }
+  .comp-table tr:last-child td { border-bottom: none; }
+  .comp-table tr:hover td { background: var(--surface2); }
+  .qty-cell {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--muted);
+    white-space: nowrap;
+    width: 3rem;
+  }
+  .part-name {
+    font-family: var(--mono);
+    font-weight: 600;
+    color: var(--text);
+  }
+  .part-name mark {
+    background: rgba(88,166,255,0.25);
+    color: var(--accent);
+    border-radius: 2px;
+    padding: 0 1px;
+  }
+  .part-note {
+    color: var(--muted);
+    font-size: 0.78rem;
+    margin-top: 1px;
+  }
+  .esd-warn {
+    padding: 0.4rem 1.25rem;
+    background: rgba(210,153,34,0.06);
+    border-bottom: 1px solid var(--border);
+    font-size: 0.75rem;
+    color: var(--amber);
+    font-family: var(--mono);
+  }
+
+  /* ── Store separately section ────────────────────────────────── */
+  .sep-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--red);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 3rem;
+  }
+  .sep-header {
+    padding: 0.85rem 1.25rem;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--red);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* ── Full audit table ─────────────────────────────────────────── */
+  .audit-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+    margin-top: 0.5rem;
+  }
+  .audit-table th {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 400;
+    padding: 0.4rem 0.75rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 57px;
+    background: var(--surface);
+  }
+  .audit-table td {
+    padding: 0.4rem 0.75rem;
+    border-bottom: 1px solid rgba(48,54,61,0.5);
+    vertical-align: middle;
+  }
+  .audit-table tr.excluded td { opacity: 0.4; }
+  .audit-table tr.separate td:last-child { color: var(--red); font-weight: 600; }
+  .audit-table tr:hover td { background: var(--surface2); }
+  .loc-badge {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 1px 7px;
+    border-radius: 4px;
+    display: inline-block;
+  }
+  .loc-a1 { background: rgba(88,166,255,0.12); color: #58a6ff; }
+  .loc-a2 { background: rgba(88,166,255,0.12); color: #58a6ff; }
+  .loc-a3 { background: rgba(88,166,255,0.12); color: #58a6ff; }
+  .loc-b1 { background: rgba(210,153,34,0.12); color: #d29922; }
+  .loc-b2 { background: rgba(63,185,80,0.12); color: #3fb950; }
+  .loc-b3 { background: rgba(63,185,80,0.12); color: #3fb950; }
+  .loc-c1 { background: rgba(188,140,255,0.12); color: #bc8cff; }
+  .loc-c2 { background: rgba(188,140,255,0.12); color: #bc8cff; }
+  .loc-c3 { background: rgba(188,140,255,0.12); color: #bc8cff; }
+  .loc-d1 { background: rgba(255,166,87,0.12); color: #ffa657; }
+  .loc-d2 { background: rgba(255,166,87,0.12); color: #ffa657; }
+  .loc-d3 { background: rgba(255,166,87,0.12); color: #ffa657; }
+
+  /* ── Tabs ─────────────────────────────────────────────────────── */
+  .tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2rem;
+    margin-top: 1rem;
+  }
+  .tab {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    padding: 0.6rem 1.25rem;
+    border: none;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: color 0.15s;
+  }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab:hover:not(.active) { color: var(--text); }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── Footer ───────────────────────────────────────────────────── */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 600px) {
+    header { padding: 1rem; gap: 0.5rem; }
+    main { padding: 1rem 1rem 3rem; }
+    .comp-table th:nth-child(3), .comp-table td:nth-child(3) { display: none; }
+    .audit-table th:nth-child(3), .audit-table td:nth-child(3) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="header-title">// component-organizer</div>
+    <div class="header-sub">Store House Large Organizer · 3×4 grid · 12 compartments</div>
+  </div>
+  <div class="header-badge">
+    <span class="badge badge-esd">⚠ ESD</span>
+    <span class="badge badge-gen">● General</span>
+    <span class="badge badge-sep">↗ Separate</span>
+  </div>
+</header>
+
+<main>
+
+  <div class="section-label">Search all components</div>
+  <div class="search-wrap">
+    <span class="search-icon">&gt;_</span>
+    <input type="text" id="search" placeholder="part number, description, value..." autocomplete="off" autocorrect="off" spellcheck="false">
+    <span class="search-count" id="search-count"></span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="compartments">Compartments</button>
+    <button class="tab" data-tab="audit">Full Inventory</button>
+  </div>
+
+  <!-- ── COMPARTMENTS TAB ─────────────────────────────────────── -->
+  <div class="tab-panel active" id="tab-compartments">
+
+    <div class="section-label">Case layout — tap to jump</div>
+    <div class="grid-col-labels">
+      <div class="grid-col-label">Left</div>
+      <div class="grid-col-label">Center</div>
+      <div class="grid-col-label">Right</div>
+    </div>
+    <div class="grid-map" id="grid-map"></div>
+
+    <div class="section-label">Compartment contents</div>
+    <div id="compartments-list"></div>
+
+    <div class="sep-section">
+      <div class="sep-header">↗ Store Separately — too large for compartments</div>
+      <table class="comp-table">
+        <thead><tr>
+          <th style="width:3rem">—</th>
+          <th>Item</th>
+          <th>Notes</th>
+        </tr></thead>
+        <tbody>
+          <tr><td class="qty-cell">1×</td><td><span class="part-name">Hammond 186J12</span><div class="part-note">Transformer — 12.6VA, 120VAC primary, chassis mount</div></td><td class="part-note">Keep with power supply build kit</td></tr>
+          <tr><td class="qty-cell">1×</td><td><span class="part-name">AC Power Cord (11-00021)</span><div class="part-note">18AWG, 3.28ft, NEMA 5-15P</div></td><td class="part-note">Keep with transformer</td></tr>
+          <tr><td class="qty-cell">1×</td><td><span class="part-name">BF301 Fuse Holder</span><div class="part-note">Inline cartridge, 500V / 10A max, 5×20mm fuse</div></td><td class="part-note">Keep with transformer</td></tr>
+          <tr><td class="qty-cell">1×</td><td><span class="part-name">CLS0231MP-1 Speaker</span><div class="part-note">8Ω, 100mW, 72dB SPL</div></td><td class="part-note">Store in parts bag</td></tr>
+          <tr><td class="qty-cell">1×</td><td><span class="part-name">Raspberry Pi Pico 2W</span><div class="part-note">RP2350, WiFi/BT, 4MB Flash (SC1633)</div></td><td class="part-note">Antistatic bag — ESD sensitive</td></tr>
+          <tr><td class="qty-cell">1×</td><td><span class="part-name">Hookup Wire Spools (1311)</span><div class="part-note">22AWG solid-core, 6 colors × 25ft</div></td><td class="part-note">Keep spools on bench or drawer</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div><!-- /compartments tab -->
+
+  <!-- ── AUDIT TAB ─────────────────────────────────────────────── -->
+  <div class="tab-panel" id="tab-audit">
+    <table class="audit-table" id="audit-table">
+      <thead><tr>
+        <th style="width:2.5rem">#</th>
+        <th style="width:10rem">Part No.</th>
+        <th>Description</th>
+        <th style="width:3rem">Qty</th>
+        <th style="width:5rem">Location</th>
+      </tr></thead>
+      <tbody id="audit-body"></tbody>
+    </table>
+  </div>
+
+</main>
+
+<footer>
+  school_electronics_inventory_final · 61 items · generated April 2026
+</footer>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const compartments = [
+  { id:"A1", title:"ICs — Op-Amps & Amplifiers", esd:true, items:[
+    { qty:"2×", name:"UA741CP", note:"General-purpose op-amp · 8-DIP · ±18V" },
+    { qty:"1×", name:"TL082IP", note:"JFET-input dual op-amp · 8-DIP · ±15V" },
+    { qty:"1×", name:"TL084CN", note:"JFET-input quad op-amp · 14-DIP · ±18V" },
+    { qty:"1×", name:"LM318N/NOPB", note:"High-speed op-amp · 8-DIP · 15V/µs slew" },
+    { qty:"1×", name:"LM386N-4/NOPB", note:"Class AB audio amp · 8-DIP · 1W output" },
+  ]},
+  { id:"A2", title:"ICs — Logic Gates", esd:true, items:[
+    { qty:"1×", name:"SN74LS00N", note:"NAND gate · quad 2-input · 14-DIP" },
+    { qty:"1×", name:"SN74LS02N", note:"NOR gate · quad 2-input · 14-DIP" },
+    { qty:"1×", name:"SN74LS08N", note:"AND gate · quad 2-input · 14-DIP" },
+    { qty:"1×", name:"SN74LS14N", note:"Schmitt-trigger inverter · 6-ch · 14-DIP" },
+    { qty:"1×", name:"SN74LS32N", note:"OR gate · quad 2-input · 14-DIP" },
+    { qty:"1×", name:"SN74LS86AN", note:"XOR gate · quad 2-input · 14-DIP" },
+  ]},
+  { id:"A3", title:"ICs — Timers, Counters & Misc", esd:true, items:[
+    { qty:"1×", name:"SE555P", note:"555 timer · astable/monostable · 8-DIP · 5–15V" },
+    { qty:"2×", name:"SN74LS191N", note:"4-bit up/down binary counter · 16-DIP" },
+    { qty:"2×", name:"SN74LS247N", note:"BCD-to-7-segment driver · 16-DIP" },
+    { qty:"1×", name:"4N36M", note:"Optoisolator · NPN output · 6-DIP · 4.17kV isolation" },
+    { qty:"1×", name:"LM317KCS", note:"Adjustable voltage regulator · TO-220 · 1.5A" },
+  ]},
+  { id:"B1", title:"Transistors", esd:true, items:[
+    { qty:"3×", name:"2N3904BU", note:"NPN BJT · TO-92 · 40V / 200mA · hFE 100–300" },
+    { qty:"4×", name:"TN0604N3-G", note:"N-ch MOSFET · TO-92 · 40V / 700mA · Vgs(th) 1.6V" },
+  ]},
+  { id:"B2", title:"Diodes — Rectifier & Switching", esd:false, items:[
+    { qty:"6×", name:"1N4004G", note:"Rectifier diode · DO-41 · 400V / 1A" },
+    { qty:"1×", name:"1N4148", note:"Fast switching diode · DO-35 · 100V / 200mA · 4ns" },
+  ]},
+  { id:"B3", title:"Diodes — Zener & Schottky", esd:false, items:[
+    { qty:"1×", name:"BAT46", note:"Schottky diode · DO-35 · 100V / 150mA · Vf ≈ 0.3V" },
+    { qty:"1×", name:"BZX85B10-TAP", note:"Zener diode · DO-204AL · 10V / 1.3W" },
+    { qty:"1×", name:"TZXS1A-TR", note:"Zener diode · DO-204AH · 5.1V / 500mW" },
+  ]},
+  { id:"C1", title:"LEDs & 7-Segment Display", esd:false, items:[
+    { qty:"3×", name:"LED Red (LTL-4223)", note:"5mm diffused · Vf ≈ 2.0V · 150–180Ω at 5V" },
+    { qty:"3×", name:"LED Green (LTL-307G)", note:"5mm diffused · Vf ≈ 2.2V · 150–180Ω at 5V" },
+    { qty:"3×", name:"LED Blue (151051BS04000)", note:"5mm diffused · Vf ≈ 3.4V · 68–150Ω at 5V" },
+    { qty:"2×", name:"7-Seg Display (LTS-6960HR)", note:"0.56in red · common anode · 10-DIP" },
+  ]},
+  { id:"C2", title:"Trimmers & Power Resistor", esd:false, items:[
+    { qty:"2×", name:"Trimmer 5kΩ (3386P-1-5021LF)", note:"PC-pin top-adjust · 0.5W" },
+    { qty:"1×", name:"Trimmer 10kΩ (3362P-1-103LF)", note:"PC-pin top-adjust · 0.5W" },
+    { qty:"1×", name:"Trimmer 50kΩ (3386P-1-503TLF)", note:"PC-pin top-adjust · 0.5W" },
+    { qty:"1×", name:"Trimmer 200kΩ (3362P-1-204LF)", note:"PC-pin top-adjust · 0.5W" },
+    { qty:"1×", name:"Trimmer 1MΩ (3386F-1-105TLF)", note:"PC-pin top-adjust · 0.5W" },
+    { qty:"1×", name:"Resistor 10Ω / 3W (ROX3SJ10R)", note:"Carbon film axial · high-wattage" },
+  ]},
+  { id:"C3", title:"Electrolytic Capacitors", esd:false, items:[
+    { qty:"1×", name:"1000µF / 50V (108CKRD50M)", note:"Radial · bulk filter · polarity sensitive!" },
+    { qty:"2×", name:"470µF / 50V (477CKRD50M)", note:"Radial · power supply filter · polarity sensitive!" },
+    { qty:"2×", name:"100µF / 50V (860010674014)", note:"Radial · bypass/coupling · polarity sensitive!" },
+    { qty:"2×", name:"47µF / 50V (860020673013)", note:"Radial · audio bypass · polarity sensitive!" },
+  ]},
+  { id:"D1", title:"Inductors", esd:false, items:[
+    { qty:"1×", name:"270µH / 2.5A (AIAP-02-270K)", note:"Radial · high-current power inductor" },
+    { qty:"1×", name:"100µH / 320mA (RLB0712-101KL)", note:"Radial · DC-DC converter filter" },
+    { qty:"1×", name:"1mH / 100mA (RLB0608-102KL)", note:"Radial · RF choke / power filter" },
+    { qty:"1×", name:"33mH / 74mA (RLB1014-333KL)", note:"Radial · audio-frequency filter" },
+    { qty:"2×", name:"100mH / 40mA (RLB1014-104KL)", note:"Radial · low-frequency LC filter" },
+  ]},
+  { id:"D2", title:"Sensors & Transducers", esd:false, items:[
+    { qty:"1×", name:"PDV-P9203", note:"Photoresistor / LDR · CdS · 10k–30kΩ · resistance drops in light" },
+    { qty:"1×", name:"NTCLE100E31033JB0", note:"Thermistor NTC · bead · 10kΩ @ 25°C · B=3977K" },
+    { qty:"1×", name:"MO093803-2", note:"Condenser microphone · analog omni · 9.7mm · needs 1k–10kΩ bias" },
+  ]},
+  { id:"D3", title:"Switches & Connectors", esd:false, items:[
+    { qty:"2×", name:"B3F-1000", note:"Tactile switch light · SPST-NO · 6×6mm · 160gf" },
+    { qty:"2×", name:"B3F-1002", note:"Tactile switch firm · SPST-NO · 6×6mm · 260gf" },
+    { qty:"1×", name:"PRPCO40SFAN-RC", note:"40-pin male header · 2.54mm pitch · break-apart" },
+    { qty:"1×", name:"ES0800/03DSFB", note:"Screw terminal 3-pos · 0.315in pitch · AC line" },
+    { qty:"6×", name:"BCG60AC", note:"Gator clip · non-insulated copper · 10A" },
+  ]},
+];
+
+const auditRows = [
+  [1,"LM317KCS","IC Voltage Regulator Adj","1","A3"],
+  [2,"SN74LS247N","IC 7-Seg Driver","2","A3"],
+  [3,"SE555P","IC Timer 555","1","A3"],
+  [4,"TL082IP","IC Op-Amp JFET Dual","1","A1"],
+  [5,"LM386N-4","IC Audio Amp","1","A1"],
+  [6,"SN74LS86AN","IC Logic XOR","1","A2"],
+  [7,"SN74LS00N","IC Logic NAND","1","A2"],
+  [8,"UA741CP","IC Op-Amp 741","2","A1"],
+  [9,"LM318N/NOPB","IC Op-Amp High Speed","1","A1"],
+  [10,"SN74LS191N","IC 4-bit Counter","2","A3"],
+  [11,"SN74LS02N","IC Logic NOR","1","A2"],
+  [12,"SN74LS14N","IC Schmitt Inverter","1","A2"],
+  [13,"SN74LS32N","IC Logic OR","1","A2"],
+  [14,"SN74LS08N","IC Logic AND","1","A2"],
+  [15,"4N36M","IC Optoisolator","1","A3"],
+  [16,"PDV-P9203","Photoresistor LDR","1","D2"],
+  [17,"NTCLE100E31033JB0","Thermistor NTC","1","D2"],
+  [18,"MO093803-2","Condenser Microphone","1","D2"],
+  [19,"B3F-1000","Tactile Switch Light","2","D3"],
+  [20,"B3F-1002","Tactile Switch Firm","2","D3"],
+  [21,"PRPCO40SFAN-RC","40-pin Male Header","1","D3"],
+  [22,"ES0800/03DSFB","Screw Terminal 3-pos","1","D3"],
+  [23,"BCG60AC","Gator Clip","6","D3"],
+  [24,"RLB1014-104KL","Inductor 100mH","2","D1"],
+  [25,"RLB0712-101KL","Inductor 100µH","1","D1"],
+  [26,"RLB0608-102KL","Inductor 1mH","1","D1"],
+  [27,"RLB1014-333KL","Inductor 33mH","1","D1"],
+  [28,"AIAP-02-270K","Inductor 270µH","1","D1"],
+  [29,"860010674014","Cap Electrolytic 100µF","2","C3"],
+  [30,"477CKRD50M","Cap Electrolytic 470µF","2","C3"],
+  [31,"860020673013","Cap Electrolytic 47µF","2","C3"],
+  [32,"108CKRD50M","Cap Electrolytic 1000µF","1","C3"],
+  [33,"— (Kit)","Cap Kit Ceramic Yellow","100","EXCLUDED"],
+  [34,"— (Kit)","Cap Kit Ceramic Blue","100","EXCLUDED"],
+  [35,"— (Kit)","Cap Kit Ceramic Orange","100","EXCLUDED"],
+  [36,"151051BS04000","LED Blue 5mm","3","C1"],
+  [37,"LTL-307G","LED Green 5mm","3","C1"],
+  [38,"LTL-4223","LED Red 5mm","3","C1"],
+  [39,"LTS-6960HR","7-Seg Display","2","C1"],
+  [40,"3386P-1-503TLF","Trimmer 50kΩ","1","C2"],
+  [41,"ROX3SJ10R","Resistor 10Ω / 3W","1","C2"],
+  [42,"3386F-1-105TLF","Trimmer 1MΩ","1","C2"],
+  [43,"3362P-1-204LF","Trimmer 200kΩ","1","C2"],
+  [44,"3386P-1-5021LF","Trimmer 5kΩ","2","C2"],
+  [45,"3362P-1-103LF","Trimmer 10kΩ","1","C2"],
+  [46,"— (Kit)","Resistor Kit 1–150Ω","200","EXCLUDED"],
+  [47,"— (Kit)","Resistor Kit 220Ω–6.8kΩ","200","EXCLUDED"],
+  [48,"— (Kit)","Resistor Kit 10k–1MΩ","200","EXCLUDED"],
+  [49,"CLS0231MP-1","Speaker 8Ω","1","SEPARATE"],
+  [50,"BF301","Fuse Holder Inline","1","SEPARATE"],
+  [51,"11-00021","AC Power Cord","1","SEPARATE"],
+  [52,"186J12","Transformer 12.6VA","1","SEPARATE"],
+  [53,"SC1633","Raspberry Pi Pico 2W","1","SEPARATE"],
+  [54,"BAT46","Diode Schottky","1","B3"],
+  [55,"1N4148","Diode Switching","1","B2"],
+  [56,"BZX85B10-TAP","Zener 10V","1","B3"],
+  [57,"TZXS1A-TR","Zener 5.1V","1","B3"],
+  [58,"1N4004G","Diode Rectifier","6","B2"],
+  [59,"1311","Hookup Wire Spools","1","SEPARATE"],
+  [60,"TN0604N3-G","MOSFET N-ch","4","B1"],
+  [61,"2N3904BU","NPN BJT","3","B1"],
+];
+
+// ── Build grid map ────────────────────────────────────────────────────────────
+const gridMap = document.getElementById('grid-map');
+compartments.forEach(c => {
+  const a = document.createElement('a');
+  a.href = '#comp-' + c.id;
+  a.className = 'map-cell ' + (c.esd ? 'esd' : 'gen');
+  a.innerHTML = `<div class="map-cell-id">${c.id}</div><div class="map-cell-name">${c.title.replace('ICs — ','').replace(' & ','/').split('—')[0].trim()}</div>`;
+  gridMap.appendChild(a);
+});
+
+// ── Build compartment cards ───────────────────────────────────────────────────
+const list = document.getElementById('compartments-list');
+compartments.forEach(c => {
+  const div = document.createElement('div');
+  div.className = 'compartment ' + (c.esd ? 'esd' : 'gen');
+  div.id = 'comp-' + c.id;
+  div.setAttribute('data-search', c.items.map(i => i.name + ' ' + (i.note||'')).join(' ').toLowerCase() + ' ' + c.title.toLowerCase() + ' ' + c.id.toLowerCase());
+
+  const esdWarn = c.esd ? `<div class="esd-warn">⚠ ESD-sensitive — place on ESD foam before handling</div>` : '';
+  const rows = c.items.map(i => `
+    <tr>
+      <td class="qty-cell">${i.qty}</td>
+      <td><span class="part-name">${i.name}</span></td>
+      <td class="part-note">${i.note||''}</td>
+    </tr>`).join('');
+
+  div.innerHTML = `
+    <div class="comp-header" onclick="toggleComp(this)">
+      <span class="comp-id">${c.id}</span>
+      <span class="comp-title">${c.title}</span>
+      <span class="comp-count">${c.items.length} items</span>
+      <span class="comp-chevron">▶</span>
+    </div>
+    <div class="comp-body">
+      ${esdWarn}
+      <table class="comp-table">
+        <thead><tr><th style="width:3rem">Qty</th><th>Part</th><th>Specs</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+  list.appendChild(div);
+});
+
+// ── Build audit table ─────────────────────────────────────────────────────────
+const auditBody = document.getElementById('audit-body');
+auditRows.forEach(r => {
+  const loc = String(r[4]);
+  const isExcl = loc === 'EXCLUDED';
+  const isSep = loc === 'SEPARATE';
+  const locClass = isExcl ? '' : isSep ? '' : 'loc-' + loc.toLowerCase();
+  const locDisplay = isExcl ? 'kit — excl.' : isSep ? 'SEPARATE' : loc;
+  const tr = document.createElement('tr');
+  tr.className = isExcl ? 'excluded' : isSep ? 'separate' : '';
+  tr.setAttribute('data-search', (r[1]+' '+r[2]).toLowerCase());
+  tr.innerHTML = `
+    <td style="font-family:var(--mono);font-size:0.75rem;color:var(--muted)">${r[0]}</td>
+    <td style="font-family:var(--mono);font-size:0.78rem">${r[1]}</td>
+    <td style="font-size:0.8rem;color:var(--muted)">${r[2]}</td>
+    <td style="font-family:var(--mono);font-size:0.78rem;text-align:center">${r[3]}</td>
+    <td><span class="loc-badge ${locClass}">${locDisplay}</span></td>`;
+  auditBody.appendChild(tr);
+});
+
+// ── Toggle compartment open/closed ────────────────────────────────────────────
+function toggleComp(header) {
+  const comp = header.parentElement;
+  comp.classList.toggle('open');
+}
+
+// ── Tabs ──────────────────────────────────────────────────────────────────────
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+// ── Search ────────────────────────────────────────────────────────────────────
+const searchInput = document.getElementById('search');
+const searchCount = document.getElementById('search-count');
+
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.trim().toLowerCase();
+
+  if (!q) {
+    // Reset
+    document.querySelectorAll('.compartment').forEach(c => {
+      c.classList.remove('hidden');
+      // Remove highlights
+      c.querySelectorAll('.part-name').forEach(el => {
+        el.innerHTML = el.textContent;
+      });
+    });
+    document.querySelectorAll('#audit-body tr').forEach(r => r.style.display = '');
+    searchCount.textContent = '';
+    return;
+  }
+
+  // Compartments tab
+  let compMatches = 0;
+  document.querySelectorAll('.compartment').forEach(c => {
+    const searchData = c.getAttribute('data-search');
+    if (searchData.includes(q)) {
+      c.classList.remove('hidden');
+      c.classList.add('open');
+      // Highlight matching part names
+      c.querySelectorAll('.part-name').forEach(el => {
+        const text = el.textContent;
+        const idx = text.toLowerCase().indexOf(q);
+        if (idx >= 0) {
+          el.innerHTML = text.slice(0,idx) + '<mark>' + text.slice(idx, idx+q.length) + '</mark>' + text.slice(idx+q.length);
+        } else {
+          el.innerHTML = text;
+        }
+      });
+      compMatches++;
+    } else {
+      c.classList.add('hidden');
+    }
+  });
+
+  // Audit tab
+  let auditMatches = 0;
+  document.querySelectorAll('#audit-body tr').forEach(r => {
+    if (r.getAttribute('data-search').includes(q)) {
+      r.style.display = '';
+      auditMatches++;
+    } else {
+      r.style.display = 'none';
+    }
+  });
+
+  const active = document.querySelector('.tab.active').dataset.tab;
+  const count = active === 'compartments' ? compMatches : auditMatches;
+  searchCount.textContent = count + ' match' + (count !== 1 ? 'es' : '');
+});
+</script>
+</body>
+</html>
